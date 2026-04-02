@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TerraLift</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <nav>
+    <div class="brand">TerraLift</div>
+    <div class="nav-links">
+      <button class="nav-btn active" data-tab="deals">Deals</button>
+      <button class="nav-btn" data-tab="buyers">Buyers</button>
+      <button class="nav-btn" data-tab="contracts">Contracts</button>
+    </div>
+  </nav>
+
+  <!-- DEALS TAB -->
+  <section id="tab-deals" class="tab active">
+    <div class="tab-header">
+      <h2>Deals</h2>
+      <button class="btn-primary" id="btn-new-deal">+ New Deal</button>
+    </div>
+    <div class="filter-bar">
+      <select id="deal-status-filter">
+        <option value="">All Statuses</option>
+        <option value="available">Available</option>
+        <option value="under_contract">Under Contract</option>
+        <option value="assigned">Assigned</option>
+        <option value="closed">Closed</option>
+      </select>
+    </div>
+    <table id="deals-table">
+      <thead><tr><th>Address</th><th>City/State</th><th>Acres</th><th>Asking Price</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="deals-body"></tbody>
+    </table>
+  </section>
+
+  <!-- BUYERS TAB -->
+  <section id="tab-buyers" class="tab">
+    <div class="tab-header">
+      <h2>Buyers</h2>
+      <button class="btn-primary" id="btn-new-buyer">+ New Buyer</button>
+    </div>
+    <table id="buyers-table">
+      <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Type</th><th>Actions</th></tr></thead>
+      <tbody id="buyers-body"></tbody>
+    </table>
+  </section>
+
+  <!-- CONTRACTS TAB -->
+  <section id="tab-contracts" class="tab">
+    <div class="tab-header">
+      <h2>Contracts</h2>
+      <button class="btn-primary" id="btn-new-contract">+ New Contract</button>
+    </div>
+    <div class="filter-bar">
+      <select id="contract-status-filter">
+        <option value="">All Statuses</option>
+        <option value="under_contract">Under Contract</option>
+        <option value="assigned">Assigned</option>
+        <option value="closed">Closed</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+    </div>
+    <table id="contracts-table">
+      <thead><tr><th>Deal</th><th>Buyer</th><th>Assignment Fee</th><th>Status</th><th>E-Sign</th><th>Actions</th></tr></thead>
+      <tbody id="contracts-body"></tbody>
+    </table>
+  </section>
+
+  <!-- MODAL: New/Edit Deal -->
+  <div id="modal-deal" class="modal hidden">
+    <div class="modal-box">
+      <h3 id="modal-deal-title">New Deal</h3>
+      <form id="form-deal">
+        <input type="hidden" id="deal-id" />
+        <label>Address <input id="deal-address" required /></label>
+        <label>City <input id="deal-city" required /></label>
+        <label>State <input id="deal-state" required /></label>
+        <label>Zip <input id="deal-zip" /></label>
+        <label>Acres <input id="deal-acres" type="number" step="0.01" /></label>
+        <label>Asking Price ($) <input id="deal-price" type="number" step="0.01" /></label>
+        <label>Status
+          <select id="deal-status">
+            <option value="available">Available</option>
+            <option value="under_contract">Under Contract</option>
+            <option value="assigned">Assigned</option>
+            <option value="closed">Closed</option>
+          </select>
+        </label>
+        <label>Description <textarea id="deal-description"></textarea></label>
+        <div class="modal-actions">
+          <button type="submit" class="btn-primary">Save</button>
+          <button type="button" class="btn-secondary" id="cancel-deal">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: New/Edit Buyer -->
+  <div id="modal-buyer" class="modal hidden">
+    <div class="modal-box">
+      <h3 id="modal-buyer-title">New Buyer</h3>
+      <form id="form-buyer">
+        <input type="hidden" id="buyer-id" />
+        <label>Name <input id="buyer-name" required /></label>
+        <label>Email <input id="buyer-email" type="email" required /></label>
+        <label>Phone <input id="buyer-phone" /></label>
+        <label>Type
+          <select id="buyer-type">
+            <option value="">-- Select --</option>
+            <option value="investor">Investor</option>
+            <option value="developer">Developer</option>
+            <option value="builder">Builder</option>
+          </select>
+        </label>
+        <label>Notes <textarea id="buyer-notes"></textarea></label>
+        <div class="modal-actions">
+          <button type="submit" class="btn-primary">Save</button>
+          <button type="button" class="btn-secondary" id="cancel-buyer">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: New/Edit Contract -->
+  <div id="modal-contract" class="modal hidden">
+    <div class="modal-box">
+      <h3 id="modal-contract-title">New Contract</h3>
+      <form id="form-contract">
+        <input type="hidden" id="contract-id" />
+        <label>Deal
+          <select id="contract-deal" required></select>
+        </label>
+        <label>Buyer
+          <select id="contract-buyer" required></select>
+        </label>
+        <label>Assignment Fee ($) <input id="contract-fee" type="number" step="0.01" /></label>
+        <label>Purchase Price ($) <input id="contract-purchase-price" type="number" step="0.01" /></label>
+        <label>Closing Date <input id="contract-closing-date" type="date" /></label>
+        <label>Status
+          <select id="contract-status">
+            <option value="under_contract">Under Contract</option>
+            <option value="assigned">Assigned</option>
+            <option value="closed">Closed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </label>
+        <label>Notes <textarea id="contract-notes"></textarea></label>
+        <div class="modal-actions">
+          <button type="submit" class="btn-primary">Save</button>
+          <button type="button" class="btn-secondary" id="cancel-contract">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Upload Document -->
+  <div id="modal-upload" class="modal hidden">
+    <div class="modal-box">
+      <h3>Upload Contract Document</h3>
+      <form id="form-upload">
+        <input type="hidden" id="upload-contract-id" />
+        <label>File (PDF or Word, max 20 MB)
+          <input type="file" id="upload-file" accept=".pdf,.doc,.docx" required />
+        </label>
+        <div class="modal-actions">
+          <button type="submit" class="btn-primary">Upload</button>
+          <button type="button" class="btn-secondary" id="cancel-upload">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: E-Sign -->
+  <div id="modal-esign" class="modal hidden">
+    <div class="modal-box">
+      <h3>E-Sign Contract</h3>
+      <div id="esign-content"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="cancel-esign">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
